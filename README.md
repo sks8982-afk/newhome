@@ -5,7 +5,7 @@ LH 청약플러스(`apply.lh.or.kr`) 행복주택 공고를 매일 자동 수집
 ## 기능
 
 - ✅ LH 청약플러스 행복주택/경기도 공고 자동 수집 (Vercel Cron)
-- ✅ 매일 오전 10시 KST 자동 실행
+- ✅ 매일 2회(09:30·19:00 KST) 자동 실행
 - ✅ AWS RDS Postgres (`newhome` 스키마) 영속화
 - ✅ 신규 공고 텔레그램 푸시 알림
 - ✅ 우선 지역(수원·화성·오산) 카드/캘린더 강조
@@ -16,7 +16,7 @@ LH 청약플러스(`apply.lh.or.kr`) 행복주택 공고를 매일 자동 수집
 ## 아키텍처
 
 ```
-[Vercel Cron]  매일 01:00 UTC = 10:00 KST
+[Vercel Cron]  매일 00:30·10:00 UTC = 09:30·19:00 KST
      │ GET /api/cron/scrape (Authorization: Bearer $CRON_SECRET)
      ▼
 [Vercel Serverless Function]
@@ -80,7 +80,7 @@ curl -X POST http://localhost:3000/api/scrape
 2. **Environment Variables**에 위 4개 변수 입력
    - `CRON_SECRET`: 임의의 긴 랜덤 문자열 (예: `openssl rand -hex 32`)
 3. Deploy
-4. 자동으로 `vercel.json`의 `crons` 등록됨 → 매일 10:00 KST 자동 실행
+4. 자동으로 `vercel.json`의 `crons` 등록됨 → 매일 09:30·19:00 KST 자동 실행 (Hobby 플랜은 해당 시간대 안에서 실행)
 
 ## AWS RDS 보안그룹 주의
 
@@ -123,7 +123,7 @@ src/
     announcement.ts
 prisma/
   schema.prisma             # newhome 스키마 정의
-vercel.json                 # cron 0 1 * * * (10:00 KST)
+vercel.json                 # cron 30 0 · 0 10 * * * (09:30·19:00 KST)
 ```
 
 ## 향후 계획
