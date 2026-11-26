@@ -42,7 +42,10 @@ const KOREAN_CITIES = [
 // 1) 명시적 시(市) 이름 우선 (예: "용인 광교" → 용인)
 // 2) 없으면 동·신도시명으로 상위 시 역추적 (예: "병점복합타운" → 화성)
 export function detectCity(text: string): string | undefined {
-  const direct = KOREAN_CITIES.find((c) => text.includes(c));
+  // "공공분양주택" 안의 '양주'가 양주시로 오탐되지 않게 '분양주'를 지우고 매칭한다.
+  // (예: "병점복합타운 … 공공분양주택" → 양주 X, 화성 O)
+  const t = text.replace(/분양주/g, ' ');
+  const direct = KOREAN_CITIES.find((c) => t.includes(c));
   if (direct) return direct;
-  return districtToCity(text);
+  return districtToCity(t);
 }
