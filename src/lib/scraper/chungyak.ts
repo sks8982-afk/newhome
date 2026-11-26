@@ -72,6 +72,9 @@ type Kind = 'apt' | 'remndr' | 'urbty' | 'opt';
 function detectAptType(row: Row): HousingType {
   const hay = `${str(row.HOUSE_DTL_SECD_NM)} ${str(row.HOUSE_NM)} ${str(row.RENT_SECD_NM)}`;
   if (hay.includes('신혼희망')) return '신혼희망타운';
+  // 주택상세구분 '국민'(국민주택: LH·SH·GH 등) 중 분양분 = 공공분양.
+  // 같은 '국민'이라도 분양전환 임대(10년 공공임대 등)는 공공분양이 아니므로 제외.
+  if (str(row.HOUSE_DTL_SECD_NM) === '국민' && str(row.RENT_SECD_NM) === '분양주택') return '공공분양';
   return '분양주택';
 }
 

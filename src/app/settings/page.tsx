@@ -11,6 +11,7 @@ const HOUSING_OPTIONS: HousingType[] = [
   '영구임대',
   '공공임대',
   '분양주택',
+  '공공분양',
   '신혼희망타운',
 ];
 
@@ -198,7 +199,7 @@ export default function SettingsPage(): React.ReactElement {
       <section className="rounded-lg border border-slate-200 bg-white p-5">
         <h3 className="mb-1 font-semibold text-slate-800">주택 유형</h3>
         <p className="mb-3 text-xs text-slate-500">
-          하나도 선택하지 않으면 <strong>전체 유형</strong>(공공임대 · 행복주택 · 영구임대 · 국민임대 · 분양 · 신혼희망타운)을 수집합니다.
+          하나도 선택하지 않으면 <strong>전체 유형</strong>(공공임대 · 행복주택 · 영구임대 · 국민임대 · 분양 · 공공분양 · 신혼희망타운)을 수집합니다.
         </p>
         <div className="flex flex-wrap gap-2">
           {HOUSING_OPTIONS.map((opt) => {
