@@ -44,13 +44,25 @@ export function buildingType(a: Announcement): BuildingType {
   }
 }
 
+// 지역 판단용 텍스트. LH 가 지역을 '전국'으로 적은 공고([서울지역본부]·[경기남부] 매입임대 등)는
+// 지역 열만으로는 어디 공고인지 알 수 없어 제목까지 함께 본다.
+export function regionText(a: Announcement): string {
+  return a.region.includes('전국') ? `${a.region} ${a.title}` : a.region;
+}
+
+// 서울 공고 판정. 서울 채널 알림·대시보드 '서울 지역'·내 조건 관심지역이 같이 쓴다.
+// 지역이 서울이거나 제목에 '서울'이 든 공고(LH 가 지역을 '전국'으로 적은 [서울지역본부] 공고 등).
+export function isSeoul(a: Announcement): boolean {
+  return a.region.includes('서울') || a.title.includes('서울');
+}
+
 export function matchesFilter(a: Announcement, f: UserFilter): boolean {
   const typeOk =
     f.housingTypes.length === 0 || f.housingTypes.includes(a.housingType);
   const regionOk =
     f.regions.length === 0 ||
     f.regions.some(
-      (r) => a.region.includes(r) || (a.city ?? '').includes(r),
+      (r) => regionText(a).includes(r) || (a.city ?? '').includes(r),
     );
   return typeOk && regionOk;
 }
@@ -119,7 +131,7 @@ export function matchesProfile(
 ): boolean {
   if (isExpired(a, today)) return false;
   // 관심지역만 — 우선도시(수원·화성·오산, isPriority) + 서울. 나머지 지역은 제외.
-  if (!a.isPriority && !a.region.includes('서울')) return false;
+  if (!a.isPriority && !isSeoul(a)) return false;
   const cat = housingCategory(a);
 
   if (cat === '분양' || cat === '줍줍') {

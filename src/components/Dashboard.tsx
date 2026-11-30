@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Announcement, UserFilter, UserProfile } from '@/types/announcement';
 import { DEFAULT_PROFILE } from '@/types/announcement';
-import { buildingType, housingCategory, matchesProfile } from '@/lib/filter';
+import { buildingType, housingCategory, isSeoul, matchesProfile } from '@/lib/filter';
 import { cityKeywords } from '@/lib/regions';
 import { hasProfile, loadProfile } from '@/lib/profile';
 import { AnnouncementCard } from './AnnouncementCard';
@@ -173,11 +173,11 @@ export function Dashboard(): React.ReactElement {
   const newItems = useMemo(() => cityFilteredItems.filter((i) => i.isNew), [cityFilteredItems]);
   const priorityItems = useMemo(() => cityFilteredItems.filter((i) => i.isPriority), [cityFilteredItems]);
   const seoulItems = useMemo(
-    () => cityFilteredItems.filter((i) => !i.isPriority && i.region.includes('서울')),
+    () => cityFilteredItems.filter((i) => !i.isPriority && isSeoul(i)),
     [cityFilteredItems],
   );
   const otherItems = useMemo(
-    () => cityFilteredItems.filter((i) => !i.isPriority && !i.region.includes('서울')),
+    () => cityFilteredItems.filter((i) => !i.isPriority && !isSeoul(i)),
     [cityFilteredItems],
   );
 
