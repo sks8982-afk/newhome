@@ -27,6 +27,12 @@ function buildListUrl(mi: string, page?: number): string {
 }
 
 const HOUSING_TYPE_KEYWORDS: Array<[string, HousingType]> = [
+  // LH 유형 열이 '매입임대'·'전세임대'인 공고. 제목에 '분양전환'(든든전세)이나 '행복주택' 같은
+  // 다른 키워드가 섞여 있어도 LH 분류를 따르도록 가장 먼저 검사한다.
+  // 든든전세는 LH 유형 열도 '매입임대'다. 제목만 남은 기존 행을 위해 따로 둔다.
+  ['든든전세', '매입임대'],
+  ['매입임대', '매입임대'],
+  ['전세임대', '전세임대'],
   ['행복주택', '행복주택'],
   ['신혼희망', '신혼희망타운'],
   ['국민임대', '국민임대'],
@@ -43,12 +49,18 @@ function sha1(input: string): string {
   return createHash('sha1').update(input).digest('hex').slice(0, 16);
 }
 
-function detectHousingType(typeText: string, title: string): HousingType {
+export function detectHousingType(typeText: string, title: string): HousingType {
   const haystack = `${typeText} ${title}`;
   for (const [keyword, type] of HOUSING_TYPE_KEYWORDS) {
     if (haystack.includes(keyword)) return type;
   }
   return '기타';
+}
+
+// 주택이 아닌 LH 공고(단지 내 가정어린이집 운영자 모집). LH 유형 열이 '가정어린이집'이다.
+// 제목에 '행복주택' 등이 들어 있어 유형 키워드로는 못 거른다. 제목 조건은 유형 열이 없는 기존 행용.
+export function isNonHousing(typeText: string, title: string): boolean {
+  return typeText.includes('어린이집') || /어린이집.*운영/.test(title);
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -417,6 +429,7 @@ export async function scrapeLH(_opts: ScrapeOptions = {}): Promise<Announcement[
   for (const mi of LH_MENUS) {
     const menuRows = await fetchMenuRows(mi, LH_HEADERS);
     for (const r of menuRows) {
+      if (isNonHousing(r.typeText, r.title)) continue;
       if (!byNoticeNo.has(r.noticeNo)) byNoticeNo.set(r.noticeNo, r);
     }
   }

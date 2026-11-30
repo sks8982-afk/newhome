@@ -9,7 +9,7 @@ import { cityKeywords } from './regions';
 // 주택 유형을 3개 카테고리로 분류한다.
 //  - 줍줍: 무순위/잔여세대 (청약홈)
 //  - 분양: 분양주택·공공분양·신혼희망타운 (LH 분양 mi1027 + 청약홈 APT 분양)
-//  - 임대: 그 외 전부 (행복주택·국민/영구/공공임대·기타)
+//  - 임대: 그 외 전부 (행복주택·국민/영구/공공임대·매입/전세임대·기타)
 const SALE_HOUSING_TYPES: readonly HousingType[] = [
   '분양주택', '공공분양', '신혼희망타운', '오피스텔', '도시형생활주택', '생활숙박시설',
 ];
@@ -35,6 +35,8 @@ export function buildingType(a: Announcement): BuildingType {
     case '도시형생활주택':
     case '생활숙박시설':
       return '도시형·생숙';
+    case '매입임대':
+    case '전세임대':
     case '기타':
       return '기타';
     default:
